@@ -56,22 +56,24 @@ struct GardenCreationView: View {
                         } else {
                             HStack(spacing: 20) {
                                 ForEach(Array(templates.enumerated()), id: \.element.id) { index, template in
-                                    AsyncImage(url: URL(string: template.imageUrl)) { image in
-                                        image
-                                            .resizable()
-                                            .aspectRatio(contentMode: .fill)
-                                    } placeholder: {
-                                        Color(.k100)
-                                    }
-                                    .frame(width: 50, height: 50)
-                                    .clipShape(Circle())
-                                    .overlay(
-                                        Circle()
-                                            .stroke(Color.primary, lineWidth: selectedBackgroundIndex == index ? 3 : 0)
-                                    )
-                                    .onTapGesture {
+                                    Button {
                                         selectedBackgroundIndex = index
+                                    } label: {
+                                        AsyncImage(url: URL(string: template.imageUrl)) { image in
+                                            image
+                                                .resizable()
+                                                .aspectRatio(contentMode: .fill)
+                                        } placeholder: {
+                                            Color(.k100)
+                                        }
+                                        .frame(width: 50, height: 50)
+                                        .clipShape(Circle())
+                                        .overlay(
+                                            Circle()
+                                                .stroke(Color.primary, lineWidth: selectedBackgroundIndex == index ? 3 : 0)
+                                        )
                                     }
+                                    .buttonStyle(.plain)
                                 }
                             }
                         }
@@ -83,7 +85,7 @@ struct GardenCreationView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("배경 미리보기")
                             .font(.headline)
-                        
+
                         ZStack {
                             if !templates.isEmpty {
                                 AsyncImage(url: URL(string: templates[selectedBackgroundIndex].imageUrl)) { image in
@@ -94,6 +96,8 @@ struct GardenCreationView: View {
                                     Color(.k100)
                                 }
                                 .frame(height: 200)
+                                .frame(maxWidth: .infinity)
+                                .clipped() // 프레임 밖 이미지 영역 제거
                                 .clipShape(RoundedRectangle(cornerRadius: 12))
                                 .overlay(Color.black.opacity(0.1)) // 가독성을 위한 오버레이
                             } else {
@@ -102,9 +106,9 @@ struct GardenCreationView: View {
                                     .frame(height: 200)
                             }
                         }
+                        .allowsHitTesting(false) // 미리보기 영역은 터치 이벤트를 가로채지 않음
                     }
-                    .padding(.horizontal)
-                    
+                    .padding(.horizontal)                    
                     Spacer()
                     
                     // 4. 방 생성하기 버튼
@@ -128,6 +132,9 @@ struct GardenCreationView: View {
             }
         }
         .ignoresSafeArea(.keyboard)
+        .onChange(of: selectedBackgroundIndex) { oldValue, newValue in
+            print("🎨 [Background Selected] Index: \(newValue), Template ID: \(templates.indices.contains(newValue) ? String(templates[newValue].id) : "Unknown")")
+        }
         .task {
             await loadTemplates()
         }
