@@ -107,7 +107,8 @@ struct GardenCreationView: View {
         isLoading = true
         Task {
             do {
-                let garden = try await gardenRepository.createGarden(name: nickname)
+                // templateId를 selectedBackgroundIndex + 1로 가정하여 전송
+                let garden = try await gardenRepository.createGarden(name: nickname, templateId: selectedBackgroundIndex + 1)
                 await MainActor.run {
                     isLoading = false
                     onCreated(garden)
@@ -115,7 +116,6 @@ struct GardenCreationView: View {
             } catch {
                 await MainActor.run {
                     isLoading = false
-                    // 에러 처리 로직 (필요 시 추가)
                 }
             }
         }

@@ -17,6 +17,8 @@ final class CommonHeaderInterceptor: RequestInterceptor {
     ) {
         var request = urlRequest
         let deviceUID = UIDevice.current.identifierForVendor?.uuidString ?? "unknown_uid"
+        
+        print("📱 [Device UID]: \(deviceUID)")
 
         request.setValue(deviceUID, forHTTPHeaderField: "X-Device-UID")
         request.setValue("ios", forHTTPHeaderField: "X-OS-Type")
@@ -37,5 +39,17 @@ final class APIManager {
 
     func request(_ path: String, method: HTTPMethod = .get) -> DataRequest {
         session.request(baseURL + path, method: method)
+    }
+
+    func upload(
+        _ path: String,
+        method: HTTPMethod = .post,
+        multipartFormData: @escaping (MultipartFormData) -> Void
+    ) -> UploadRequest {
+        session.upload(
+            multipartFormData: multipartFormData,
+            to: baseURL + path,
+            method: method
+        )
     }
 }

@@ -7,7 +7,7 @@ import Foundation
 
 protocol GardenRepository {
     func fetchMyGarden() async throws -> Garden?
-    func createGarden(name: String) async throws -> Garden
+    func createGarden(name: String, templateId: Int) async throws -> Garden
 }
 
 final class MockGardenRepository: GardenRepository {
@@ -26,7 +26,7 @@ final class MockGardenRepository: GardenRepository {
         return try decoder.decode(Garden.self, from: data)
     }
 
-    func createGarden(name: String) async throws -> Garden {
+    func createGarden(name: String, templateId: Int) async throws -> Garden {
         // 네트워크 지연 시뮬레이션 (0.5초)
         try await Task.sleep(nanoseconds: 500_000_000)
         
