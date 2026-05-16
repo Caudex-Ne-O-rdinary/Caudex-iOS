@@ -51,7 +51,7 @@ struct AppRootView: View {
                     }
                     
                 case .registered(let garden):
-                    GardenView(path: $path)
+                    GardenView(path: $path, garden: garden)
                 }
             }
             .navigationDestination(for: CaudexRoute.self) { route in
