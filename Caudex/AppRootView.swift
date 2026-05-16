@@ -13,7 +13,7 @@ enum AppState {
 
 enum CaudexRoute: Hashable {
     case plantRegistration
-    case plantPositioning(DraftPlant)
+    case plantPositioning(DraftPlant, Garden)
 }
 
 struct DraftPlant: Hashable {
@@ -57,9 +57,13 @@ struct AppRootView: View {
             .navigationDestination(for: CaudexRoute.self) { route in
                 switch route {
                 case .plantRegistration:
-                    PlantRegistrationView(path: $path)
-                case .plantPositioning(let draft):
-                    PlantPositioningView(path: $path, draft: draft)
+                    // 등록 시작 시점의 가든 정보를 넘겨줘야 하므로, 
+                    // 앱 상태가 registered일 때의 가든을 가져와야 합니다.
+                    if case .registered(let garden) = appState {
+                        PlantRegistrationView(path: $path, garden: garden)
+                    }
+                case .plantPositioning(let draft, let garden):
+                    PlantPositioningView(path: $path, draft: draft, garden: garden)
                 }
             }
         }

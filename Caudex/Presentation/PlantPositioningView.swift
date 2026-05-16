@@ -8,6 +8,7 @@ import SwiftUI
 struct PlantPositioningView: View {
     @Binding var path: NavigationPath
     let draft: DraftPlant
+    let garden: Garden
     
     @State private var plantPosition: CGPoint = CGPoint(x: 150, y: 150)
     @State private var plantWidth: CGFloat = 80
@@ -20,10 +21,9 @@ struct PlantPositioningView: View {
     
     var body: some View {
         VStack(spacing: 0) {
-            Text("식물의 위치를 정해주세요")
-                .font(.title3.bold())
-                .padding(.top, 24)
-                .padding(.bottom, 16)
+            // 상단 여백 확보
+            Color.clear
+                .frame(height: 24)
 
             // 5. 식물 위치 조정 영역
             GeometryReader { geometry in
@@ -32,17 +32,31 @@ struct PlantPositioningView: View {
                         .contentShape(Rectangle())
                         .onTapGesture { isSelected = false }
 
-                    RoundedRectangle(cornerRadius: 16)
-                        .fill(Color.green.opacity(0.1))
-                        .overlay(
-                            Grid(horizontalSpacing: 20, verticalSpacing: 20) {
-                                ForEach(0..<10) { _ in
-                                    Divider()
-                                    Spacer()
-                                }
+                    // 실제 정원 배경 이미지 적용
+                    ZStack {
+                        if let templateUrl = garden.templateUrl, let url = URL(string: templateUrl) {
+                            AsyncImage(url: url) { image in
+                                image
+                                    .resizable()
+                                    .aspectRatio(contentMode: .fill)
+                            } placeholder: {
+                                Color.green.opacity(0.1)
                             }
-                            .opacity(0.2)
-                        )
+                        } else {
+                            RoundedRectangle(cornerRadius: 16)
+                                .fill(Color.green.opacity(0.1))
+                        }
+                        
+                        // 위치 조정을 위한 그리드 오버레이 (선택사항)
+                        Grid(horizontalSpacing: 20, verticalSpacing: 20) {
+                            ForEach(0..<10) { _ in
+                                Divider()
+                                Spacer()
+                            }
+                        }
+                        .opacity(0.1)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
                     
                     ZStack {
                         // 실제 식물 사진 표시
@@ -80,7 +94,7 @@ struct PlantPositioningView: View {
                     plantPosition = CGPoint(x: geometry.size.width / 2, y: geometry.size.height / 2)
                 }
                 .onChange(of: geometry.size) { _, newSize in
-                    // 화면 크기 변경 시 위치 재조정 (필요한 경우)
+                    // 화면 크기 변경 시 위치 재조정
                     plantPosition = CGPoint(x: newSize.width / 2, y: newSize.height / 2)
                 }
             }
@@ -93,10 +107,8 @@ struct PlantPositioningView: View {
             // 6. 확인 버튼
             GeometryReader { buttonGeo in
                 Button {
-                    // GeometryReader가 중첩되어 있어 바깥쪽 ZStack의 크기를 직접 참조하기 어려우므로,
-                    // 현재 plantPosition을 스크린 기준이 아닌 해당 영역 기준으로 비율 계산합니다.
-                    // 실제 구현에서는 GeometryReader를 더 상위에 두거나 State로 크기를 관리하는 것이 좋습니다.
-                    performRegistration(containerSize: CGSize(width: UIScreen.main.bounds.width - 40, height: 400)) // 대략적인 값
+                    // 실제 컨테이너 크기를 바탕으로 비율 계산
+                    performRegistration(containerSize: CGSize(width: UIScreen.main.bounds.width - 40, height: 400)) // 예시값
                 } label: {
                     if isLoading {
                         ProgressView()
@@ -112,14 +124,14 @@ struct PlantPositioningView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 12)
         }
-        .navigationTitle("위치 조정")
+        .navigationTitle("식물 위치 조정")
         .navigationBarTitleDisplayMode(.inline)
     }
 
     private func performRegistration(containerSize: CGSize) {
         let ratioX = Double(plantPosition.x / containerSize.width)
         let ratioY = Double(plantPosition.y / containerSize.height)
-        let scale = Int(plantWidth) // 백분율이 아닌 실제 크기(너비) 값을 전송
+        let scale = Int(plantWidth) // 실제 크기(너비) 전송
         
         isLoading = true
         

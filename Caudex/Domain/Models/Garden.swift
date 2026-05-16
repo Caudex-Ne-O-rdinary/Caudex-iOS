@@ -5,7 +5,7 @@
 
 import Foundation
 
-struct Garden: Identifiable, Codable {
+struct Garden: Identifiable, Codable, Hashable {
     let id: UUID
     var name: String
     var templateUrl: String?

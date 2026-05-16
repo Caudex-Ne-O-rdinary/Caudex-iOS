@@ -42,7 +42,7 @@ struct GardenDetailResponseDTO: Codable {
     let plants: [GardenPlantDTO]
 }
 
-struct GardenPlantDTO: Codable, Identifiable {
+struct GardenPlantDTO: Codable, Identifiable, Hashable {
     var id: Int { plantId }
     let plantId: Int
     let ratioX: Double

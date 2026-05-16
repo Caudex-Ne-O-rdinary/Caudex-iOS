@@ -8,6 +8,7 @@ import PhotosUI
 
 struct PlantRegistrationView: View {
     @Binding var path: NavigationPath
+    let garden: Garden
     
     @State private var plantName: String = ""
     @State private var managementTip: String = ""
@@ -100,7 +101,7 @@ struct PlantRegistrationView: View {
                 Button {
                     if let uiImage = selectedUIImage {
                         let draft = DraftPlant(name: plantName, managementTip: managementTip, image: uiImage)
-                        path.append(CaudexRoute.plantPositioning(draft))
+                        path.append(CaudexRoute.plantPositioning(draft, garden))
                     }
                 } label: {
                     Text("다음")
@@ -117,6 +118,6 @@ struct PlantRegistrationView: View {
 
 #Preview {
     NavigationStack {
-        PlantRegistrationView(path: .constant(NavigationPath()))
+        PlantRegistrationView(path: .constant(NavigationPath()), garden: Garden(name: "테스트"))
     }
 }
