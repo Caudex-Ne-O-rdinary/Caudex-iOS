@@ -32,9 +32,15 @@ struct PlantRegistrationView: View {
             CaudexFieldWrapper(
                 title: "식물 이름",
                 helperText: "최대 10자까지 입력할 수 있어요",
-                characterCountText: "\(plantName.count)/10"
+                characterCountText: "\(plantName.count)/10",
+                isError: plantName.count >= 10
             ) {
-                CaudexTextField(placeholder: "식물의 이름을 지어주세요", text: $plantName)
+                CaudexTextField(
+                    placeholder: "식물의 이름을 지어주세요",
+                    text: $plantName,
+                    maxLength: 10,
+                    isError: plantName.count >= 10
+                )
             }
             .padding(.horizontal)
 
@@ -42,9 +48,15 @@ struct PlantRegistrationView: View {
             CaudexFieldWrapper(
                 title: "관리 Tip",
                 helperText: "최대 100자까지 입력할 수 있어요",
-                characterCountText: "\(careTip.count)/100"
+                characterCountText: "\(careTip.count)/100",
+                isError: careTip.count >= 100
             ) {
-                CaudexTextArea(placeholder: "물 주기, 햇빛 등 관리 노하우를 적어주세요", text: $careTip)
+                CaudexTextArea(
+                    placeholder: "물 주기, 햇빛 등 관리 노하우를 적어주세요",
+                    text: $careTip,
+                    maxLength: 100,
+                    isError: careTip.count >= 100
+                )
             }
             .padding(.horizontal)
 

@@ -8,6 +8,8 @@ import SwiftUI
 struct CaudexTextField: View {
     let placeholder: String
     @Binding var text: String
+    var maxLength: Int? = nil
+    var isError: Bool = false
 
     var body: some View {
         HStack(spacing: 0) {
@@ -54,6 +56,15 @@ struct CaudexTextField: View {
         }
         .background(Color(.k5))
         .cornerRadius(8)
+        .overlay(
+            RoundedRectangle(cornerRadius: 8)
+                .stroke(isError ? Color(.actionRed) : Color.clear, lineWidth: 1)
+        )
+        .onChange(of: text) { newValue in
+            if let maxLength = maxLength, newValue.count > maxLength {
+                text = String(newValue.prefix(maxLength))
+            }
+        }
     }
 }
 

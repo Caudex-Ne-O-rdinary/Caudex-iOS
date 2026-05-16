@@ -33,9 +33,15 @@ struct DiaryWritingView: View {
             CaudexFieldWrapper(
                 title: "관리 TIP",
                 helperText: "최대 10자까지 입력할 수 있어요",
-                characterCountText: "\(careTip.count)/10"
+                characterCountText: "\(careTip.count)/10",
+                isError: careTip.count >= 10
             ) {
-                CaudexTextField(placeholder: "오늘 식물에게 해준 특별한 관리가 있나요?", text: $careTip)
+                CaudexTextField(
+                    placeholder: "오늘 식물에게 해준 특별한 관리가 있나요?",
+                    text: $careTip,
+                    maxLength: 10,
+                    isError: careTip.count >= 10
+                )
             }
             .padding(.horizontal)
             
@@ -43,9 +49,15 @@ struct DiaryWritingView: View {
             CaudexFieldWrapper(
                 title: "식물 일기",
                 helperText: "최대 100자까지 입력할 수 있어요",
-                characterCountText: "\(diaryText.count)/100"
+                characterCountText: "\(diaryText.count)/100",
+                isError: diaryText.count >= 100
             ) {
-                CaudexTextArea(placeholder: "식물의 변화나 오늘 느낀 점을 기록해주세요", text: $diaryText)
+                CaudexTextArea(
+                    placeholder: "식물의 변화나 오늘 느낀 점을 기록해주세요",
+                    text: $diaryText,
+                    maxLength: 100,
+                    isError: diaryText.count >= 100
+                )
             }
             .padding(.horizontal)
             

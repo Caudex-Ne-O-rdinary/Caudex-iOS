@@ -8,6 +8,8 @@ import SwiftUI
 struct CaudexTextArea: View {
     let placeholder: String
     @Binding var text: String
+    var maxLength: Int? = nil
+    var isError: Bool = false
     
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -30,6 +32,15 @@ struct CaudexTextArea: View {
         .frame(height: 180, alignment: .top) // 높이 180 고정 및 상단 정렬
         .background(Color(.k5))
         .cornerRadius(8)
+        .overlay(
+            RoundedRectangle(cornerRadius: 8)
+                .stroke(isError ? Color(.actionRed) : Color.clear, lineWidth: 1)
+        )
+        .onChange(of: text) { newValue in
+            if let maxLength = maxLength, newValue.count > maxLength {
+                text = String(newValue.prefix(maxLength))
+            }
+        }
     }
 }
 

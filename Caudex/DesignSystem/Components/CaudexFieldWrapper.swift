@@ -9,17 +9,20 @@ struct CaudexFieldWrapper<Content: View>: View {
     let title: String
     let helperText: String?
     let characterCountText: String?
+    let isError: Bool
     let content: Content
     
     init(
         title: String,
         helperText: String? = nil,
         characterCountText: String? = nil,
+        isError: Bool = false,
         @ViewBuilder content: () -> Content
     ) {
         self.title = title
         self.helperText = helperText
         self.characterCountText = characterCountText
+        self.isError = isError
         self.content = content()
     }
     
@@ -37,7 +40,7 @@ struct CaudexFieldWrapper<Content: View>: View {
                 if let helperText = helperText {
                     Text(helperText)
                         .pretendard(.caption1_r_12)
-                        .foregroundStyle(Color(.k400))
+                        .foregroundStyle(isError ? Color(.actionRed) : Color(.k400))
                 }
                 
                 Spacer()
@@ -45,7 +48,7 @@ struct CaudexFieldWrapper<Content: View>: View {
                 if let characterCountText = characterCountText {
                     Text(characterCountText)
                         .pretendard(.caption1_r_12)
-                        .foregroundStyle(Color(.k400))
+                        .foregroundStyle(isError ? Color(.actionRed) : Color(.k400))
                 }
             }
         }
