@@ -9,6 +9,9 @@ struct PlantRegistrationView: View {
     @State private var plantName: String = ""
     @State private var careTip: String = ""
     
+    private let nameLimit = 10
+    private let tipLimit = 100
+    
     var body: some View {
         VStack(spacing: 32) {
             // 1. 식물 이미지 (Placeholder)
@@ -31,15 +34,15 @@ struct PlantRegistrationView: View {
             // 2. 식물 이름 입력
             CaudexFieldWrapper(
                 title: "식물 이름",
-                helperText: "최대 10자까지 입력할 수 있어요",
-                characterCountText: "\(plantName.count)/10",
-                isError: plantName.count >= 10
+                helperText: "최대 \(nameLimit)자까지 입력할 수 있어요",
+                characterCountText: "\(plantName.count)/\(nameLimit)",
+                isError: plantName.count >= nameLimit
             ) {
                 CaudexTextField(
                     placeholder: "식물의 이름을 지어주세요",
                     text: $plantName,
-                    maxLength: 10,
-                    isError: plantName.count >= 10
+                    maxLength: nameLimit,
+                    isError: plantName.count >= nameLimit
                 )
             }
             .padding(.horizontal)
@@ -47,15 +50,15 @@ struct PlantRegistrationView: View {
             // 3. 관리 Tip 입력
             CaudexFieldWrapper(
                 title: "관리 Tip",
-                helperText: "최대 100자까지 입력할 수 있어요",
-                characterCountText: "\(careTip.count)/100",
-                isError: careTip.count >= 100
+                helperText: "최대 \(tipLimit)자까지 입력할 수 있어요",
+                characterCountText: "\(careTip.count)/\(tipLimit)",
+                isError: careTip.count >= tipLimit
             ) {
                 CaudexTextArea(
                     placeholder: "물 주기, 햇빛 등 관리 노하우를 적어주세요",
                     text: $careTip,
-                    maxLength: 100,
-                    isError: careTip.count >= 100
+                    maxLength: tipLimit,
+                    isError: careTip.count >= tipLimit
                 )
             }
             .padding(.horizontal)

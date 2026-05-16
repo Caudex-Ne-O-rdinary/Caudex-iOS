@@ -9,6 +9,9 @@ struct DiaryWritingView: View {
     @State private var careTip: String = ""
     @State private var diaryText: String = ""
     
+    private let careTipLimit = 10
+    private let diaryLimit = 100
+    
     var body: some View {
         VStack(spacing: 24) {
             // 1. 이미지 선택 영역
@@ -32,15 +35,15 @@ struct DiaryWritingView: View {
             // 2. 관리 TIP 입력
             CaudexFieldWrapper(
                 title: "관리 TIP",
-                helperText: "최대 10자까지 입력할 수 있어요",
-                characterCountText: "\(careTip.count)/10",
-                isError: careTip.count >= 10
+                helperText: "최대 \(careTipLimit)자까지 입력할 수 있어요",
+                characterCountText: "\(careTip.count)/\(careTipLimit)",
+                isError: careTip.count >= careTipLimit
             ) {
                 CaudexTextField(
                     placeholder: "오늘 식물에게 해준 특별한 관리가 있나요?",
                     text: $careTip,
-                    maxLength: 10,
-                    isError: careTip.count >= 10
+                    maxLength: careTipLimit,
+                    isError: careTip.count >= careTipLimit
                 )
             }
             .padding(.horizontal)
@@ -48,15 +51,15 @@ struct DiaryWritingView: View {
             // 3. 식물 일기 입력
             CaudexFieldWrapper(
                 title: "식물 일기",
-                helperText: "최대 100자까지 입력할 수 있어요",
-                characterCountText: "\(diaryText.count)/100",
-                isError: diaryText.count >= 100
+                helperText: "최대 \(diaryLimit)자까지 입력할 수 있어요",
+                characterCountText: "\(diaryText.count)/\(diaryLimit)",
+                isError: diaryText.count >= diaryLimit
             ) {
                 CaudexTextArea(
                     placeholder: "식물의 변화나 오늘 느낀 점을 기록해주세요",
                     text: $diaryText,
-                    maxLength: 100,
-                    isError: diaryText.count >= 100
+                    maxLength: diaryLimit,
+                    isError: diaryText.count >= diaryLimit
                 )
             }
             .padding(.horizontal)

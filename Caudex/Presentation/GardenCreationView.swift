@@ -9,6 +9,7 @@ struct GardenCreationView: View {
     @State private var nickname: String = ""
     @State private var selectedBackgroundIndex: Int = 0
     
+    private let nicknameLimit = 10
     private let backgroundColors: [Color] = [.green, .blue, .orange]
     
     var body: some View {
@@ -16,10 +17,16 @@ struct GardenCreationView: View {
             // 1. 닉네임 입력
             CaudexFieldWrapper(
                 title: "닉네임",
-                helperText: "최대 10자까지 입력할 수 있어요",
-                characterCountText: "\(nickname.count)/10"
+                helperText: "최대 \(nicknameLimit)자까지 입력할 수 있어요",
+                characterCountText: "\(nickname.count)/\(nicknameLimit)",
+                isError: nickname.count >= nicknameLimit
             ) {
-                CaudexTextField(placeholder: "정원에서 사용할 이름을 입력해주세요", text: $nickname)
+                CaudexTextField(
+                    placeholder: "정원에서 사용할 이름을 입력해주세요",
+                    text: $nickname,
+                    maxLength: nicknameLimit,
+                    isError: nickname.count >= nicknameLimit
+                )
             }
             .padding(.horizontal)
             
