@@ -8,6 +8,10 @@ import SwiftUI
 struct GardenCreationView: View {
     @State private var nickname: String = ""
     @State private var selectedBackgroundIndex: Int = 0
+    @State private var isLoading: Bool = false
+    
+    let gardenRepository: GardenRepository
+    let onCreated: (Garden) -> Void
     
     private let nicknameLimit = 10
     private let backgroundColors: [Color] = [.green, .blue, .orange]
@@ -80,21 +84,46 @@ struct GardenCreationView: View {
             Spacer()
             
             // 4. 방 생성하기 버튼
-            Button("방 생성하기") {
-                // 생성 로직 나중에 추가
+            Button {
+                createGarden()
+            } label: {
+                if isLoading {
+                    ProgressView()
+                        .tint(.white)
+                } else {
+                    Text("방 생성하기")
+                }
             }
             .buttonStyle(.bottom)
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
-            .disabled(nickname.isEmpty)
+            .disabled(nickname.isEmpty || isLoading)
         }
         .padding(.vertical)
         .navigationTitle("방 생성하기")
+    }
+    
+    private func createGarden() {
+        isLoading = true
+        Task {
+            do {
+                let garden = try await gardenRepository.createGarden(name: nickname)
+                await MainActor.run {
+                    isLoading = false
+                    onCreated(garden)
+                }
+            } catch {
+                await MainActor.run {
+                    isLoading = false
+                    // 에러 처리 로직 (필요 시 추가)
+                }
+            }
+        }
     }
 }
 
 #Preview {
     NavigationStack {
-        GardenCreationView()
+        GardenCreationView(gardenRepository: MockGardenRepository(), onCreated: { _ in })
     }
 }

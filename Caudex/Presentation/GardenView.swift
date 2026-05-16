@@ -6,6 +6,7 @@
 import SwiftUI
 
 struct GardenView: View {
+    @Binding var path: NavigationPath
     @State private var showToast: Bool = false
     
     var body: some View {
@@ -63,7 +64,7 @@ struct GardenView: View {
                 
                 // 3. 식물 업로드하기 버튼
                 Button {
-                    // 식물 등록 화면으로 이동 로직 (추후 구현)
+                    path.append(CaudexRoute.plantRegistration)
                 } label: {
                     Text("식물 업로드하기")
                 }
@@ -92,5 +93,5 @@ struct GardenView: View {
 }
 
 #Preview {
-    GardenView()
+    GardenView(path: .constant(NavigationPath()))
 }

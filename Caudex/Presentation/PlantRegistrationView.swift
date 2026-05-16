@@ -7,6 +7,8 @@ import SwiftUI
 import PhotosUI
 
 struct PlantRegistrationView: View {
+    @Binding var path: NavigationPath
+    
     @State private var plantName: String = ""
     @State private var careTip: String = ""
     @State private var selectedItem: PhotosPickerItem?
@@ -91,9 +93,7 @@ struct PlantRegistrationView: View {
             Spacer()
 
             // 4. 다음 버튼
-            NavigationLink {
-                PlantPositioningView()
-            } label: {
+            NavigationLink(value: CaudexRoute.plantPositioning) {
                 Text("다음")
             }
             .buttonStyle(.bottom)
@@ -108,6 +108,6 @@ struct PlantRegistrationView: View {
 
 #Preview {
     NavigationStack {
-        PlantRegistrationView()
+        PlantRegistrationView(path: .constant(NavigationPath()))
     }
 }
