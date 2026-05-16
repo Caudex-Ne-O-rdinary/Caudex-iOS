@@ -12,6 +12,7 @@ enum PretendardStyle {
     case body1_r_16
     case body2_sb_14
     case body3_m_14
+    case caption1_r_12
 
     var size: CGFloat {
         switch self {
@@ -21,6 +22,7 @@ enum PretendardStyle {
         case .body1_r_16: return 16
         case .body2_sb_14: return 14
         case .body3_m_14: return 14
+        case .caption1_r_12: return 12
         }
     }
 
@@ -30,7 +32,7 @@ enum PretendardStyle {
             return .semibold // 600
         case .body3_m_14:
             return .medium // 500
-        case .body1_r_16:
+        case .body1_r_16, .caption1_r_12:
             return .regular // 400
         }
     }
@@ -43,6 +45,7 @@ enum PretendardStyle {
         case .body1_r_16: return 22
         case .body2_sb_14: return 21
         case .body3_m_14: return 21
+        case .caption1_r_12: return 18 // 150%
         }
     }
 
@@ -54,6 +57,7 @@ enum PretendardStyle {
         case .body1_r_16: return -0.16
         case .body2_sb_14: return -0.14
         case .body3_m_14: return -0.14
+        case .caption1_r_12: return -0.12 // -1%
         }
     }
     

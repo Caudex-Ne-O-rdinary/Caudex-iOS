@@ -30,40 +30,34 @@ struct DiaryWritingView: View {
             .padding(.horizontal)
             
             // 2. 관리 TIP 입력
-            VStack(alignment: .leading, spacing: 8) {
-                Text("관리 TIP")
-                    .font(.headline)
-                
-                TextField("오늘 식물에게 해준 특별한 관리가 있나요?", text: $careTip)
-                    .textFieldStyle(.roundedBorder)
+            CaudexFieldWrapper(
+                title: "관리 TIP",
+                helperText: "최대 10자까지 입력할 수 있어요",
+                characterCountText: "\(careTip.count)/10"
+            ) {
+                CaudexTextField(placeholder: "오늘 식물에게 해준 특별한 관리가 있나요?", text: $careTip)
             }
             .padding(.horizontal)
             
             // 3. 식물 일기 입력
-            VStack(alignment: .leading, spacing: 8) {
-                Text("식물 일기")
-                    .font(.headline)
-                
-                TextField("식물의 변화나 오늘 느낀 점을 기록해주세요", text: $diaryText, axis: .vertical)
-                    .textFieldStyle(.roundedBorder)
-                    .pretendard(.body1_r_16)
-                    .lineLimit(5...10)
+            CaudexFieldWrapper(
+                title: "식물 일기",
+                helperText: "최대 100자까지 입력할 수 있어요",
+                characterCountText: "\(diaryText.count)/100"
+            ) {
+                CaudexTextArea(placeholder: "식물의 변화나 오늘 느낀 점을 기록해주세요", text: $diaryText)
             }
             .padding(.horizontal)
             
             Spacer()
             
             // 4. 작성완료 버튼
-            Button {
+            Button("작성완료") {
                 // 작성 완료 로직
-            } label: {
-                Text("작성완료")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding()
             }
-            .buttonStyle(.borderedProminent)
-            .padding(.horizontal)
+            .buttonStyle(.bottom)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
             .disabled(diaryText.isEmpty)
         }
         .padding(.vertical)

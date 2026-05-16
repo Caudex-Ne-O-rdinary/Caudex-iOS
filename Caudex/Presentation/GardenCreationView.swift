@@ -14,12 +14,12 @@ struct GardenCreationView: View {
     var body: some View {
         VStack(spacing: 32) {
             // 1. 닉네임 입력
-            VStack(alignment: .leading, spacing: 8) {
-                Text("닉네임")
-                    .font(.headline)
-                
-                TextField("정원에서 사용할 이름을 입력해주세요", text: $nickname)
-                    .textFieldStyle(.roundedBorder)
+            CaudexFieldWrapper(
+                title: "닉네임",
+                helperText: "최대 10자까지 입력할 수 있어요",
+                characterCountText: "\(nickname.count)/10"
+            ) {
+                CaudexTextField(placeholder: "정원에서 사용할 이름을 입력해주세요", text: $nickname)
             }
             .padding(.horizontal)
             

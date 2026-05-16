@@ -29,23 +29,22 @@ struct PlantRegistrationView: View {
             .padding(.top)
 
             // 2. 식물 이름 입력
-            VStack(alignment: .leading, spacing: 8) {
-                Text("식물 이름")
-                    .font(.headline)
-                
-                TextField("식물의 이름을 지어주세요", text: $plantName)
-                    .textFieldStyle(.roundedBorder)
+            CaudexFieldWrapper(
+                title: "식물 이름",
+                helperText: "최대 10자까지 입력할 수 있어요",
+                characterCountText: "\(plantName.count)/10"
+            ) {
+                CaudexTextField(placeholder: "식물의 이름을 지어주세요", text: $plantName)
             }
             .padding(.horizontal)
 
             // 3. 관리 Tip 입력
-            VStack(alignment: .leading, spacing: 8) {
-                Text("관리 Tip")
-                    .font(.headline)
-                
-                TextField("물 주기, 햇빛 등 관리 노하우를 적어주세요", text: $careTip, axis: .vertical)
-                    .textFieldStyle(.roundedBorder)
-                    .lineLimit(3, reservesSpace: true)
+            CaudexFieldWrapper(
+                title: "관리 Tip",
+                helperText: "최대 100자까지 입력할 수 있어요",
+                characterCountText: "\(careTip.count)/100"
+            ) {
+                CaudexTextArea(placeholder: "물 주기, 햇빛 등 관리 노하우를 적어주세요", text: $careTip)
             }
             .padding(.horizontal)
 
@@ -56,12 +55,10 @@ struct PlantRegistrationView: View {
                 PlantPositioningView()
             } label: {
                 Text("다음")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding()
             }
-            .buttonStyle(.borderedProminent)
-            .padding(.horizontal)
+            .buttonStyle(.bottom)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
             .disabled(plantName.isEmpty)
         }
         .padding(.vertical)
@@ -117,16 +114,12 @@ struct PlantPositioningView: View {
             .padding(.horizontal)
 
             // 6. 확인 버튼
-            Button {
+            Button("확인") {
                 // 최종 등록 로직
-            } label: {
-                Text("확인")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding()
             }
-            .buttonStyle(.borderedProminent)
-            .padding(.horizontal)
+            .buttonStyle(.bottom)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
         }
         .padding(.bottom)
         .navigationTitle("위치 조정")
