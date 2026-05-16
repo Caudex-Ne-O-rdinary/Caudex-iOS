@@ -7,6 +7,7 @@ import SwiftUI
 
 struct PlantPositioningView: View {
     @Binding var path: NavigationPath
+    let draft: DraftPlant
     
     @State private var plantPosition: CGPoint = CGPoint(x: 150, y: 150)
     @State private var plantWidth: CGFloat = 80
@@ -41,12 +42,13 @@ struct PlantPositioningView: View {
                     )
                 
                 ZStack {
-                    Image(systemName: "leaf.circle.fill")
+                    // 실제 식물 사진 표시
+                    Image(uiImage: draft.image)
                         .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .foregroundStyle(.green)
-                        .background(Circle().fill(.white))
+                        .scaledToFill()
                         .frame(width: plantWidth, height: plantHeight)
+                        .clipShape(Circle())
+                        .overlay(Circle().stroke(Color.white, lineWidth: 2))
                         .shadow(radius: isSelected ? 8 : 5)
                     
                     if isSelected {
@@ -148,11 +150,5 @@ struct PlantPositioningView: View {
             plantWidth = newW
             plantHeight = newH
         }
-    }
-}
-
-#Preview {
-    NavigationStack {
-        PlantPositioningView(path: .constant(NavigationPath()))
     }
 }

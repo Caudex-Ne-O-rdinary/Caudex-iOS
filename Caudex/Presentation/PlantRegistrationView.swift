@@ -12,7 +12,7 @@ struct PlantRegistrationView: View {
     @State private var plantName: String = ""
     @State private var careTip: String = ""
     @State private var selectedItem: PhotosPickerItem?
-    @State private var selectedImage: Image?
+    @State private var selectedUIImage: UIImage?
     
     private let nameLimit = 10
     private let tipLimit = 100
@@ -31,8 +31,8 @@ struct PlantRegistrationView: View {
                                     .stroke(Color(.k200), lineWidth: 1)
                             )
                         
-                        if let selectedImage {
-                            selectedImage
+                        if let selectedUIImage {
+                            Image(uiImage: selectedUIImage)
                                 .resizable()
                                 .scaledToFill()
                                 .frame(width: 150, height: 150)
@@ -43,7 +43,7 @@ struct PlantRegistrationView: View {
                                 .foregroundStyle(Color(.k400))
                         }
                     }
-                    Text(selectedImage == nil ? "식물 사진 추가" : "사진 변경하기")
+                    Text(selectedUIImage == nil ? "식물 사진 추가" : "사진 변경하기")
                         .font(.subheadline)
                         .foregroundStyle(Color(.k600))
                 }
@@ -53,7 +53,9 @@ struct PlantRegistrationView: View {
                 Task {
                     if let data = try? await newValue?.loadTransferable(type: Data.self),
                        let uiImage = UIImage(data: data) {
-                        selectedImage = Image(uiImage: uiImage)
+                        await MainActor.run {
+                            selectedUIImage = uiImage
+                        }
                     }
                 }
             }
@@ -93,13 +95,18 @@ struct PlantRegistrationView: View {
             Spacer()
 
             // 4. 다음 버튼
-            NavigationLink(value: CaudexRoute.plantPositioning) {
+            Button {
+                if let uiImage = selectedUIImage {
+                    let draft = DraftPlant(name: plantName, careTip: careTip, image: uiImage)
+                    path.append(CaudexRoute.plantPositioning(draft))
+                }
+            } label: {
                 Text("다음")
             }
             .buttonStyle(.bottom)
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
-            .disabled(plantName.isEmpty)
+            .disabled(plantName.isEmpty || selectedUIImage == nil)
         }
         .padding(.vertical)
         .navigationTitle("식물 등록")

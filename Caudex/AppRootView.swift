@@ -13,7 +13,22 @@ enum AppState {
 
 enum CaudexRoute: Hashable {
     case plantRegistration
-    case plantPositioning
+    case plantPositioning(DraftPlant)
+}
+
+struct DraftPlant: Hashable {
+    let name: String
+    let careTip: String
+    let image: UIImage
+    
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(name)
+        hasher.combine(careTip)
+    }
+    
+    static func == (lhs: DraftPlant, rhs: DraftPlant) -> Bool {
+        lhs.name == rhs.name && lhs.careTip == rhs.careTip
+    }
 }
 
 struct AppRootView: View {
@@ -43,8 +58,8 @@ struct AppRootView: View {
                 switch route {
                 case .plantRegistration:
                     PlantRegistrationView(path: $path)
-                case .plantPositioning:
-                    PlantPositioningView(path: $path)
+                case .plantPositioning(let draft):
+                    PlantPositioningView(path: $path, draft: draft)
                 }
             }
         }
