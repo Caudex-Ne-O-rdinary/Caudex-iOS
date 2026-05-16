@@ -64,13 +64,14 @@ struct PlantPositioningView: View {
                             .resizable()
                             .scaledToFill()
                             .frame(width: plantWidth, height: plantHeight)
-                            .clipShape(Circle())
-                            .overlay(Circle().stroke(Color.white, lineWidth: 2))
+                            .clipped() // 프레임 밖으로 나가는 이미지 제거
+                            .overlay(Rectangle().stroke(Color.white, lineWidth: 2)) // 흰색 사각형 테두리
                             .shadow(radius: isSelected ? 8 : 5)
                         
                         if isSelected {
+                            // 선택 영역 가이드 (흰색 사각형)
                             Rectangle()
-                                .stroke(Color(.actionGreen), lineWidth: 1)
+                                .stroke(Color.white, lineWidth: 1)
                                 .frame(width: plantWidth + 4, height: plantHeight + 4)
                             
                             handleView(at: .topLeft)
@@ -105,24 +106,23 @@ struct PlantPositioningView: View {
             Spacer(minLength: 24)
 
             // 6. 확인 버튼
-            GeometryReader { buttonGeo in
-                Button {
-                    // 실제 컨테이너 크기를 바탕으로 비율 계산
-                    performRegistration(containerSize: CGSize(width: UIScreen.main.bounds.width - 40, height: 400)) // 예시값
-                } label: {
-                    if isLoading {
-                        ProgressView()
-                            .tint(.white)
-                    } else {
-                        Text("확인")
-                    }
+            Button {
+                // 실제 컨테이너 크기를 대략적으로 계산 (화면 너비 - 패딩 40)
+                let containerWidth = UIScreen.main.bounds.width - 40
+                let containerHeight = containerWidth / 0.8 // aspectRatio(0.8) 기준
+                performRegistration(containerSize: CGSize(width: containerWidth, height: containerHeight))
+            } label: {
+                if isLoading {
+                    ProgressView()
+                        .tint(.white)
+                } else {
+                    Text("확인")
                 }
-                .buttonStyle(.bottom)
-                .disabled(isLoading)
             }
-            .frame(height: 60)
+            .buttonStyle(.bottom)
             .padding(.horizontal, 20)
             .padding(.bottom, 12)
+            .disabled(isLoading)
         }
         .navigationTitle("식물 위치 조정")
         .navigationBarTitleDisplayMode(.inline)
@@ -176,7 +176,7 @@ struct PlantPositioningView: View {
         Circle()
             .fill(Color.white)
             .frame(width: 12, height: 12)
-            .overlay(Circle().stroke(Color(.actionGreen), lineWidth: 2))
+            .overlay(Circle().stroke(Color.white, lineWidth: 2)) // 핸들도 흰색으로 통일
             .offset(x: xOffset, y: yOffset)
             .gesture(
                 DragGesture()

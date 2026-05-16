@@ -57,8 +57,7 @@ struct GardenView: View {
                                 ProgressView()
                             }
                             .frame(width: CGFloat(plant.scale), height: CGFloat(plant.scale))
-                            .clipShape(Circle())
-                            .overlay(Circle().stroke(Color.white, lineWidth: 1))
+                            .overlay(Rectangle().stroke(Color.white, lineWidth: 1))
                             .position(
                                 x: geometry.size.width * CGFloat(plant.ratioX),
                                 y: geometry.size.height * CGFloat(plant.ratioY)
