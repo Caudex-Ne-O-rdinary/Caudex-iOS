@@ -46,6 +46,7 @@ struct DiaryWritingView: View {
                 
                 TextField("식물의 변화나 오늘 느낀 점을 기록해주세요", text: $diaryText, axis: .vertical)
                     .textFieldStyle(.roundedBorder)
+                    .pretendard(.body1_r_16)
                     .lineLimit(5...10)
             }
             .padding(.horizontal)

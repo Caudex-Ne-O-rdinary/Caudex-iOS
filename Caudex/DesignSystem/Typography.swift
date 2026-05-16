@@ -40,7 +40,7 @@ enum PretendardStyle {
         case .head1_sb_24: return 32.4
         case .title1_sb_20: return 27
         case .title2_sb_16: return 21.6
-        case .body1_r_16: return 24
+        case .body1_r_16: return 22
         case .body2_sb_14: return 21
         case .body3_m_14: return 21
         }
