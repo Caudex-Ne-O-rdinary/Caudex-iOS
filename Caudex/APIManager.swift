@@ -28,7 +28,7 @@ final class CommonHeaderInterceptor: RequestInterceptor {
 final class APIManager {
     static let shared = APIManager()
 
-    private let baseURL = "http://3.39.129.151:8080"
+    private let baseURL = "https://caudex.duckdns.org"
     let session: Session
 
     private init() {
