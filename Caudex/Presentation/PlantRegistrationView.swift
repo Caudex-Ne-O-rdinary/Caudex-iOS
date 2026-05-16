@@ -10,7 +10,7 @@ struct PlantRegistrationView: View {
     @Binding var path: NavigationPath
     
     @State private var plantName: String = ""
-    @State private var careTip: String = ""
+    @State private var managementTip: String = ""
     @State private var selectedItem: PhotosPickerItem?
     @State private var selectedUIImage: UIImage?
     
@@ -80,14 +80,14 @@ struct PlantRegistrationView: View {
             CaudexFieldWrapper(
                 title: "관리 Tip",
                 helperText: "최대 \(tipLimit)자까지 입력할 수 있어요",
-                characterCountText: "\(careTip.count)/\(tipLimit)",
-                isError: careTip.count >= tipLimit
+                characterCountText: "\(managementTip.count)/\(tipLimit)",
+                isError: managementTip.count >= tipLimit
             ) {
                 CaudexTextArea(
                     placeholder: "물 주기, 햇빛 등 관리 노하우를 적어주세요",
-                    text: $careTip,
+                    text: $managementTip,
                     maxLength: tipLimit,
-                    isError: careTip.count >= tipLimit
+                    isError: managementTip.count >= tipLimit
                 )
             }
             .padding(.horizontal)
@@ -97,7 +97,7 @@ struct PlantRegistrationView: View {
             // 4. 다음 버튼
             Button {
                 if let uiImage = selectedUIImage {
-                    let draft = DraftPlant(name: plantName, careTip: careTip, image: uiImage)
+                    let draft = DraftPlant(name: plantName, managementTip: managementTip, image: uiImage)
                     path.append(CaudexRoute.plantPositioning(draft))
                 }
             } label: {

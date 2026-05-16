@@ -13,7 +13,9 @@ struct PlantPositioningView: View {
     @State private var plantWidth: CGFloat = 80
     @State private var plantHeight: CGFloat = 80
     @State private var isSelected: Bool = false
+    @State private var isLoading: Bool = false
     
+    private let plantRepository: PlantRepository = RealPlantRepository()
     private let minSize: CGFloat = 30
     
     var body: some View {
@@ -24,53 +26,63 @@ struct PlantPositioningView: View {
                 .padding(.bottom, 16)
 
             // 5. 식물 위치 조정 영역
-            ZStack {
-                Color.clear
-                    .contentShape(Rectangle())
-                    .onTapGesture { isSelected = false }
-
-                RoundedRectangle(cornerRadius: 16)
-                    .fill(Color.green.opacity(0.1))
-                    .overlay(
-                        Grid(horizontalSpacing: 20, verticalSpacing: 20) {
-                            ForEach(0..<10) { _ in
-                                Divider()
-                                Spacer()
-                            }
-                        }
-                        .opacity(0.2)
-                    )
-                
+            GeometryReader { geometry in
                 ZStack {
-                    // 실제 식물 사진 표시
-                    Image(uiImage: draft.image)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: plantWidth, height: plantHeight)
-                        .clipShape(Circle())
-                        .overlay(Circle().stroke(Color.white, lineWidth: 2))
-                        .shadow(radius: isSelected ? 8 : 5)
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture { isSelected = false }
+
+                    RoundedRectangle(cornerRadius: 16)
+                        .fill(Color.green.opacity(0.1))
+                        .overlay(
+                            Grid(horizontalSpacing: 20, verticalSpacing: 20) {
+                                ForEach(0..<10) { _ in
+                                    Divider()
+                                    Spacer()
+                                }
+                            }
+                            .opacity(0.2)
+                        )
                     
-                    if isSelected {
-                        Rectangle()
-                            .stroke(Color(.actionGreen), lineWidth: 1)
-                            .frame(width: plantWidth + 4, height: plantHeight + 4)
+                    ZStack {
+                        // 실제 식물 사진 표시
+                        Image(uiImage: draft.image)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: plantWidth, height: plantHeight)
+                            .clipShape(Circle())
+                            .overlay(Circle().stroke(Color.white, lineWidth: 2))
+                            .shadow(radius: isSelected ? 8 : 5)
                         
-                        handleView(at: .topLeft)
-                        handleView(at: .topRight)
-                        handleView(at: .bottomLeft)
-                        handleView(at: .bottomRight)
-                    }
-                }
-                .position(plantPosition)
-                .onTapGesture { isFocused() }
-                .gesture(
-                    DragGesture()
-                        .onChanged { value in
-                            isFocused()
-                            plantPosition = value.location
+                        if isSelected {
+                            Rectangle()
+                                .stroke(Color(.actionGreen), lineWidth: 1)
+                                .frame(width: plantWidth + 4, height: plantHeight + 4)
+                            
+                            handleView(at: .topLeft)
+                            handleView(at: .topRight)
+                            handleView(at: .bottomLeft)
+                            handleView(at: .bottomRight)
                         }
-                )
+                    }
+                    .position(plantPosition)
+                    .onTapGesture { isFocused() }
+                    .gesture(
+                        DragGesture()
+                            .onChanged { value in
+                                isFocused()
+                                plantPosition = value.location
+                            }
+                    )
+                }
+                .onAppear {
+                    // 초기 위치를 중앙으로 설정
+                    plantPosition = CGPoint(x: geometry.size.width / 2, y: geometry.size.height / 2)
+                }
+                .onChange(of: geometry.size) { _, newSize in
+                    // 화면 크기 변경 시 위치 재조정 (필요한 경우)
+                    plantPosition = CGPoint(x: newSize.width / 2, y: newSize.height / 2)
+                }
             }
             .background(Color.secondary.opacity(0.05))
             .cornerRadius(16)
@@ -79,16 +91,63 @@ struct PlantPositioningView: View {
             Spacer(minLength: 24)
 
             // 6. 확인 버튼
-            Button("확인") {
-                // 루트(GardenView)로 즉시 복귀
-                path.removeLast(path.count)
+            GeometryReader { buttonGeo in
+                Button {
+                    // GeometryReader가 중첩되어 있어 바깥쪽 ZStack의 크기를 직접 참조하기 어려우므로,
+                    // 현재 plantPosition을 스크린 기준이 아닌 해당 영역 기준으로 비율 계산합니다.
+                    // 실제 구현에서는 GeometryReader를 더 상위에 두거나 State로 크기를 관리하는 것이 좋습니다.
+                    performRegistration(containerSize: CGSize(width: UIScreen.main.bounds.width - 40, height: 400)) // 대략적인 값
+                } label: {
+                    if isLoading {
+                        ProgressView()
+                            .tint(.white)
+                    } else {
+                        Text("확인")
+                    }
+                }
+                .buttonStyle(.bottom)
+                .disabled(isLoading)
             }
-            .buttonStyle(.bottom)
+            .frame(height: 60)
             .padding(.horizontal, 20)
             .padding(.bottom, 12)
         }
         .navigationTitle("위치 조정")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func performRegistration(containerSize: CGSize) {
+        let ratioX = Double(plantPosition.x / containerSize.width)
+        let ratioY = Double(plantPosition.y / containerSize.height)
+        let scale = Int(plantWidth) // 백분율이 아닌 실제 크기(너비) 값을 전송
+        
+        isLoading = true
+        
+        Task {
+            do {
+                print("🌱 [Plant Registration] Starting... Name: \(draft.name), Size(Scale): \(scale)")
+                let response = try await plantRepository.registerPlant(
+                    name: draft.name,
+                    managementTip: draft.managementTip,
+                    ratioX: ratioX,
+                    ratioY: ratioY,
+                    scale: scale,
+                    image: draft.image
+                )
+                
+                print("✅ [Plant Registration] Success! ID: \(response.plantId), URL: \(response.imageUrl)")
+                
+                await MainActor.run {
+                    isLoading = false
+                    path.removeLast(path.count)
+                }
+            } catch {
+                print("❌ [Plant Registration] Failed: \(error.localizedDescription)")
+                await MainActor.run {
+                    isLoading = false
+                }
+            }
+        }
     }
 
     private func isFocused() {

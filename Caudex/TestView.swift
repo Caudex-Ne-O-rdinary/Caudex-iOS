@@ -117,6 +117,7 @@ struct TestView: View {
                 managementTip: "햇빛을 좋아해요",
                 ratioX: 0.5,
                 ratioY: 0.5,
+                scale: 80,
                 image: sampleImage
             )
             appendLog("✅ 등록 성공!")

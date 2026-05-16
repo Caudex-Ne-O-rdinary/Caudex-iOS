@@ -18,9 +18,10 @@ final class PlantService {
         managementTip: String,
         ratioX: Double,
         ratioY: Double,
+        scale: Int,
         image: UIImage
     ) async throws -> PlantRegistrationResponseDTO {
-        let (result, _) = try await registerPlantWithRaw(name: name, managementTip: managementTip, ratioX: ratioX, ratioY: ratioY, image: image)
+        let (result, _) = try await registerPlantWithRaw(name: name, managementTip: managementTip, ratioX: ratioX, ratioY: ratioY, scale: scale, image: image)
         return result
     }
 
@@ -30,6 +31,7 @@ final class PlantService {
         managementTip: String,
         ratioX: Double,
         ratioY: Double,
+        scale: Int,
         image: UIImage
     ) async throws -> (PlantRegistrationResponseDTO, String) {
         guard let imageData = image.jpegData(compressionQuality: 0.8) else {
@@ -40,7 +42,8 @@ final class PlantService {
             "name": name,
             "managementTip": managementTip,
             "ratioX": ratioX,
-            "ratioY": ratioY
+            "ratioY": ratioY,
+            "scale": scale
         ]
         let jsonData = try JSONSerialization.data(withJSONObject: plantInfo)
 

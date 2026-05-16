@@ -18,16 +18,16 @@ enum CaudexRoute: Hashable {
 
 struct DraftPlant: Hashable {
     let name: String
-    let careTip: String
+    let managementTip: String
     let image: UIImage
     
     func hash(into hasher: inout Hasher) {
         hasher.combine(name)
-        hasher.combine(careTip)
+        hasher.combine(managementTip)
     }
     
     static func == (lhs: DraftPlant, rhs: DraftPlant) -> Bool {
-        lhs.name == rhs.name && lhs.careTip == rhs.careTip
+        lhs.name == rhs.name && lhs.managementTip == rhs.managementTip
     }
 }
 
