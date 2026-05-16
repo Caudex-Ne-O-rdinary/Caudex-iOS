@@ -45,6 +45,20 @@ final class GardenService {
         }
     }
 
+    /// 정원 상세 정보 조회 (GET /api/gardens/{gardenUuid})
+    func fetchGardenDetail(uuid: String) async throws -> GardenDetailResponseDTO {
+        let task = apiManager.request("/api/gardens/\(uuid)", method: .get)
+            .serializingDecodable(BaseResponse<GardenDetailResponseDTO>.self)
+        
+        let response = try await task.value
+        
+        if response.isSuccess, let result = response.result {
+            return result
+        } else {
+            throw NSError(domain: "GardenService", code: -1, userInfo: [NSLocalizedDescriptionKey: response.message])
+        }
+    }
+
     /// 정원 생성 (POST /api/gardens)
     func createGarden(name: String, templateId: Int) async throws -> CreateGardenResponseDTO {
         let requestDTO = CreateGardenRequest(name: name, templateId: templateId)

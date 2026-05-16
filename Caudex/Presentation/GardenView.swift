@@ -7,15 +7,26 @@ import SwiftUI
 
 struct GardenView: View {
     @Binding var path: NavigationPath
-    let garden: Garden
+    let garden: Garden // 초기 진입 시 주입받는 정원 정보
+    
+    @State private var currentGarden: Garden
     @State private var showToast: Bool = false
+    @State private var isLoading: Bool = false
+    
+    private let gardenRepository: GardenRepository = RealGardenRepository()
+
+    init(path: Binding<NavigationPath>, garden: Garden) {
+        self._path = path
+        self.garden = garden
+        self._currentGarden = State(initialValue: garden)
+    }
     
     var body: some View {
         ZStack {
             VStack(spacing: 0) {
                 // 1. 상단 헤더 (정원 이름 및 링크 버튼)
                 HStack {
-                    Text("\(garden.name)의 정원")
+                    Text("\(currentGarden.name)의 정원")
                         .font(.title2.bold())
                     
                     Spacer()
@@ -42,32 +53,46 @@ struct GardenView: View {
                 .padding(.vertical, 16)
                 
                 // 2. 정원 이미지 영역
-                ZStack {
-                    // 배경 이미지
-                    if let templateUrl = garden.templateUrl, let url = URL(string: templateUrl) {
-                        AsyncImage(url: url) { image in
-                            image
-                                .resizable()
-                                .aspectRatio(contentMode: .fill)
-                        } placeholder: {
-                            Color(.actionGreen).opacity(0.1)
+                GeometryReader { geometry in
+                    ZStack {
+                        // 배경 이미지
+                        if let templateUrl = currentGarden.templateUrl, let url = URL(string: templateUrl) {
+                            AsyncImage(url: url) { image in
+                                image
+                                    .resizable()
+                                    .aspectRatio(contentMode: .fill)
+                            } placeholder: {
+                                Color(.actionGreen).opacity(0.1)
+                            }
+                            .frame(width: geometry.size.width, height: geometry.size.height)
+                            .clipShape(RoundedRectangle(cornerRadius: 24))
+                        } else {
+                            RoundedRectangle(cornerRadius: 24)
+                                .fill(Color(.actionGreen).opacity(0.1))
                         }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .clipShape(RoundedRectangle(cornerRadius: 24))
-                    } else {
-                        RoundedRectangle(cornerRadius: 24)
-                            .fill(Color(.actionGreen).opacity(0.1))
-                    }
-                    
-                    // 식물이 없을 때의 안내 (추후 식물 데이터가 추가되면 조건부 렌더링)
-                    VStack(spacing: 16) {
-                        Image(systemName: "leaf.fill")
-                            .font(.system(size: 80))
-                            .foregroundStyle(Color(.actionGreen))
                         
-                        Text("아직 등록된 식물이 없어요")
-                            .pretendard(.body1_r_16)
-                            .foregroundStyle(Color(.k600))
+                        // 서버에서 받아온 식물들 배치
+                        ForEach(currentGarden.plants) { plant in
+                            AsyncImage(url: URL(string: plant.plantUrl)) { image in
+                                image
+                                    .resizable()
+                                    .scaledToFill()
+                            } placeholder: {
+                                ProgressView()
+                            }
+                            .frame(width: CGFloat(plant.scale), height: CGFloat(plant.scale))
+                            .clipShape(Circle())
+                            .overlay(Circle().stroke(Color.white, lineWidth: 1))
+                            .position(
+                                x: geometry.size.width * CGFloat(plant.ratioX),
+                                y: geometry.size.height * CGFloat(plant.ratioY)
+                            )
+                        }
+                        
+                        if isLoading {
+                            ProgressView()
+                                .scaleEffect(1.5)
+                        }
                     }
                 }
                 .padding(.horizontal, 20)
@@ -104,6 +129,28 @@ struct GardenView: View {
         .navigationBarHidden(true)
         .onAppear {
             print("🏡 [GardenView Appeared] Current Garden ID: \(garden.id)")
+            fetchGardenDetail()
+        }
+    }
+    
+    private func fetchGardenDetail() {
+        // 실제로는 garden.id가 UUID이므로 이를 문자열로 변환하여 조회합니다.
+        // 서버 명세에 따라 UUID 형식이 맞는지 확인이 필요합니다.
+        isLoading = true
+        Task {
+            do {
+                let updatedGarden = try await gardenRepository.fetchGardenDetail(uuid: garden.id.uuidString)
+                await MainActor.run {
+                    self.currentGarden = updatedGarden
+                    self.isLoading = false
+                    print("✅ [GardenView] Detail Sync Success! Plants: \(updatedGarden.plants.count)")
+                }
+            } catch {
+                print("❌ [GardenView] Detail Sync Failed: \(error.localizedDescription)")
+                await MainActor.run {
+                    self.isLoading = false
+                }
+            }
         }
     }
 }

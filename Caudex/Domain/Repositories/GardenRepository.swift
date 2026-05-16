@@ -9,6 +9,7 @@ protocol GardenRepository {
     func fetchMyGarden() async throws -> Garden?
     func createGarden(name: String, templateId: Int) async throws -> Garden
     func fetchTemplates() async throws -> [GardenTemplateDTO]
+    func fetchGardenDetail(uuid: String) async throws -> Garden
 }
 
 final class MockGardenRepository: GardenRepository {
@@ -47,5 +48,10 @@ final class MockGardenRepository: GardenRepository {
             GardenTemplateDTO(id: 2, name: "사막", imageUrl: "https://example.com/2.png"),
             GardenTemplateDTO(id: 3, name: "숲", imageUrl: "https://example.com/3.png")
         ]
+    }
+
+    func fetchGardenDetail(uuid: String) async throws -> Garden {
+        try await Task.sleep(nanoseconds: 500_000_000)
+        return Garden(name: "Mock Garden", templateUrl: "https://example.com/bg.png")
     }
 }

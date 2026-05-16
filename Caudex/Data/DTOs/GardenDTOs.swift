@@ -35,3 +35,18 @@ struct CreateGardenResponseDTO: Codable {
     let templateUrl: String
     let createdAt: String
 }
+
+// MARK: - Garden Detail
+struct GardenDetailResponseDTO: Codable {
+    let templateUrl: String
+    let plants: [GardenPlantDTO]
+}
+
+struct GardenPlantDTO: Codable, Identifiable {
+    var id: Int { plantId }
+    let plantId: Int
+    let ratioX: Double
+    let ratioY: Double
+    let scale: Int
+    let plantUrl: String
+}
