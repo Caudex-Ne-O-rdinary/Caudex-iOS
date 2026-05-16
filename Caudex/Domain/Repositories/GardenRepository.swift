@@ -8,6 +8,7 @@ import Foundation
 protocol GardenRepository {
     func fetchMyGarden() async throws -> Garden?
     func createGarden(name: String, templateId: Int) async throws -> Garden
+    func fetchTemplates() async throws -> [GardenTemplateDTO]
 }
 
 final class MockGardenRepository: GardenRepository {
@@ -35,5 +36,16 @@ final class MockGardenRepository: GardenRepository {
         UserDefaults.standard.set(data, forKey: storageKey)
         
         return newGarden
+    }
+
+    func fetchTemplates() async throws -> [GardenTemplateDTO] {
+        // 네트워크 지연 시뮬레이션 (0.5초)
+        try await Task.sleep(nanoseconds: 500_000_000)
+        
+        return [
+            GardenTemplateDTO(id: 1, name: "초원", imageUrl: "https://example.com/1.png"),
+            GardenTemplateDTO(id: 2, name: "사막", imageUrl: "https://example.com/2.png"),
+            GardenTemplateDTO(id: 3, name: "숲", imageUrl: "https://example.com/3.png")
+        ]
     }
 }

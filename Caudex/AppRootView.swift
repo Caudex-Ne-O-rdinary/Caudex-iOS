@@ -35,8 +35,8 @@ struct AppRootView: View {
     @State private var appState: AppState = .checking
     @State private var path = NavigationPath()
     
-    // 나중에 DI(의존성 주입) 형태로 발전시킬 수 있습니다.
-    private let gardenRepository: GardenRepository = MockGardenRepository()
+    // 실제 서버 연동을 위해 RealGardenRepository를 사용합니다.
+    private let gardenRepository: GardenRepository = RealGardenRepository()
 
     var body: some View {
         NavigationStack(path: $path) {

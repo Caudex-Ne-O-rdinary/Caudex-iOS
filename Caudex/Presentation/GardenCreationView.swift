@@ -9,12 +9,12 @@ struct GardenCreationView: View {
     @State private var nickname: String = ""
     @State private var selectedBackgroundIndex: Int = 0
     @State private var isLoading: Bool = false
+    @State private var templates: [GardenTemplateDTO] = []
     
     let gardenRepository: GardenRepository
     let onCreated: (Garden) -> Void
     
     private let nicknameLimit = 10
-    private let backgroundColors: [Color] = [.green, .blue, .orange]
     
     var body: some View {
         VStack(spacing: 32) {
@@ -39,11 +39,26 @@ struct GardenCreationView: View {
                 Text("배경 선택")
                     .font(.headline)
                 
-                HStack(spacing: 20) {
-                    ForEach(0..<3) { index in
-                        Circle()
-                            .fill(backgroundColors[index])
+                if templates.isEmpty {
+                    HStack(spacing: 20) {
+                        ForEach(0..<3) { _ in
+                            Circle()
+                                .fill(Color(.k100))
+                                .frame(width: 50, height: 50)
+                        }
+                    }
+                } else {
+                    HStack(spacing: 20) {
+                        ForEach(Array(templates.enumerated()), id: \.element.id) { index, template in
+                            AsyncImage(url: URL(string: template.imageUrl)) { image in
+                                image
+                                    .resizable()
+                                    .aspectRatio(contentMode: .fill)
+                            } placeholder: {
+                                Color(.k100)
+                            }
                             .frame(width: 50, height: 50)
+                            .clipShape(Circle())
                             .overlay(
                                 Circle()
                                     .stroke(Color.primary, lineWidth: selectedBackgroundIndex == index ? 3 : 0)
@@ -51,6 +66,7 @@ struct GardenCreationView: View {
                             .onTapGesture {
                                 selectedBackgroundIndex = index
                             }
+                        }
                     }
                 }
             }
@@ -62,22 +78,24 @@ struct GardenCreationView: View {
                 Text("배경 미리보기")
                     .font(.headline)
                 
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(backgroundColors[selectedBackgroundIndex].opacity(0.3))
-                    .frame(height: 200)
-                    .overlay(
-                        VStack {
-                            Image(systemName: "leaf.fill")
-                                .font(.system(size: 60))
-                                .foregroundStyle(backgroundColors[selectedBackgroundIndex])
-                            
-                            if !nickname.isEmpty {
-                                Text("\(nickname)의 정원")
-                                    .font(.title3.bold())
-                                    .padding(.top, 8)
-                            }
+                ZStack {
+                    if !templates.isEmpty {
+                        AsyncImage(url: URL(string: templates[selectedBackgroundIndex].imageUrl)) { image in
+                            image
+                                .resizable()
+                                .aspectRatio(contentMode: .fill)
+                        } placeholder: {
+                            Color(.k100)
                         }
-                    )
+                        .frame(height: 200)
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .overlay(Color.black.opacity(0.1)) // 가독성을 위한 오버레이
+                    } else {
+                        RoundedRectangle(cornerRadius: 12)
+                            .fill(Color(.k100))
+                            .frame(height: 200)
+                    }
+                }
             }
             .padding(.horizontal)
             
@@ -97,18 +115,33 @@ struct GardenCreationView: View {
             .buttonStyle(.bottom)
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
-            .disabled(nickname.isEmpty || isLoading)
+            .disabled(nickname.isEmpty || isLoading || templates.isEmpty)
         }
         .padding(.vertical)
-        .navigationTitle("방 생성하기")
+        .padding(.top, 24)
+        .task {
+            await loadTemplates()
+        }
+    }
+    
+    private func loadTemplates() async {
+        do {
+            let fetchedTemplates = try await gardenRepository.fetchTemplates()
+            await MainActor.run {
+                self.templates = fetchedTemplates
+            }
+        } catch {
+            print("Failed to fetch templates: \(error)")
+        }
     }
     
     private func createGarden() {
+        guard !templates.isEmpty else { return }
         isLoading = true
         Task {
             do {
-                // templateId를 selectedBackgroundIndex + 1로 가정하여 전송
-                let garden = try await gardenRepository.createGarden(name: nickname, templateId: selectedBackgroundIndex + 1)
+                let templateId = templates[selectedBackgroundIndex].id
+                let garden = try await gardenRepository.createGarden(name: nickname, templateId: templateId)
                 await MainActor.run {
                     isLoading = false
                     onCreated(garden)
