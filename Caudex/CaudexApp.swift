@@ -11,9 +11,7 @@ import SwiftUI
 struct CaudexApp: App {
     var body: some Scene {
         WindowGroup {
-            NavigationStack {
-                DiaryWritingView()
-            }
+            AppRootView()
         }
     }
 }

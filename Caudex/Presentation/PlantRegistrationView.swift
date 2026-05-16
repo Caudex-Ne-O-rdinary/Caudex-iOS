@@ -4,32 +4,57 @@
 //
 
 import SwiftUI
+import PhotosUI
 
 struct PlantRegistrationView: View {
     @State private var plantName: String = ""
     @State private var careTip: String = ""
+    @State private var selectedItem: PhotosPickerItem?
+    @State private var selectedImage: Image?
     
     private let nameLimit = 10
     private let tipLimit = 100
     
     var body: some View {
         VStack(spacing: 32) {
-            // 1. 식물 이미지 (Placeholder)
-            VStack(spacing: 12) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 20)
-                        .fill(Color.secondary.opacity(0.1))
-                        .frame(width: 150, height: 150)
-                    
-                    Image(systemName: "camera.fill")
-                        .font(.system(size: 40))
-                        .foregroundStyle(.secondary)
+            // 1. 식물 이미지 선택
+            PhotosPicker(selection: $selectedItem, matching: .images) {
+                VStack(spacing: 12) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 20)
+                            .fill(Color(.k5))
+                            .frame(width: 150, height: 150)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 20)
+                                    .stroke(Color(.k200), lineWidth: 1)
+                            )
+                        
+                        if let selectedImage {
+                            selectedImage
+                                .resizable()
+                                .scaledToFill()
+                                .frame(width: 150, height: 150)
+                                .clipShape(RoundedRectangle(cornerRadius: 20))
+                        } else {
+                            Image(systemName: "camera.fill")
+                                .font(.system(size: 40))
+                                .foregroundStyle(Color(.k400))
+                        }
+                    }
+                    Text(selectedImage == nil ? "식물 사진 추가" : "사진 변경하기")
+                        .font(.subheadline)
+                        .foregroundStyle(Color(.k600))
                 }
-                Text("식물 사진 추가")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
             }
             .padding(.top)
+            .onChange(of: selectedItem) { oldValue, newValue in
+                Task {
+                    if let data = try? await newValue?.loadTransferable(type: Data.self),
+                       let uiImage = UIImage(data: data) {
+                        selectedImage = Image(uiImage: uiImage)
+                    }
+                }
+            }
 
             // 2. 식물 이름 입력
             CaudexFieldWrapper(
@@ -78,66 +103,6 @@ struct PlantRegistrationView: View {
         }
         .padding(.vertical)
         .navigationTitle("식물 등록")
-    }
-}
-
-// MARK: - 식물 위치 조정 뷰
-struct PlantPositioningView: View {
-    @State private var plantPosition: CGPoint = CGPoint(x: 150, y: 150)
-    
-    var body: some View {
-        VStack(spacing: 24) {
-            Text("식물의 위치를 정해주세요")
-                .font(.title3.bold())
-                .padding(.top)
-
-            // 5. 식물 위치 조정 영역 (Drawable/Draggable Area)
-            ZStack {
-                // 정원 배경 시뮬레이션
-                RoundedRectangle(cornerRadius: 16)
-                    .fill(Color.green.opacity(0.1))
-                    .overlay(
-                        Grid(horizontalSpacing: 20, verticalSpacing: 20) {
-                            // 단순 그리드 배경
-                            ForEach(0..<10) { _ in
-                                Divider()
-                                Spacer()
-                            }
-                        }
-                        .opacity(0.2)
-                    )
-                
-                // 드래그 가능한 식물 아이콘
-                VStack {
-                    Image(systemName: "leaf.circle.fill")
-                        .font(.system(size: 60))
-                        .foregroundStyle(.green)
-                        .background(Circle().fill(.white))
-                        .shadow(radius: 5)
-                }
-                .position(plantPosition)
-                .gesture(
-                    DragGesture()
-                        .onChanged { value in
-                            plantPosition = value.location
-                        }
-                )
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.secondary.opacity(0.05))
-            .cornerRadius(16)
-            .padding(.horizontal)
-
-            // 6. 확인 버튼
-            Button("확인") {
-                // 최종 등록 로직
-            }
-            .buttonStyle(.bottom)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 12)
-        }
-        .padding(.bottom)
-        .navigationTitle("위치 조정")
     }
 }
 
