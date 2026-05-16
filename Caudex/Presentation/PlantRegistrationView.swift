@@ -109,7 +109,9 @@ struct PlantRegistrationView: View {
                 .buttonStyle(.bottom)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 12)
-                .disabled(plantName.isEmpty || selectedUIImage == nil)
+                .disabled(plantName.trimmingCharacters(in: .whitespaces).isEmpty || 
+                          managementTip.trimmingCharacters(in: .whitespaces).isEmpty || 
+                          selectedUIImage == nil)
             }
         }
         .navigationTitle("식물 업로드")
