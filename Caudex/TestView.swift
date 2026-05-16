@@ -1,5 +1,5 @@
 //
-//  ContentView.swift
+//  TestView.swift
 //  Caudex
 //
 //  Created by oliver on 5/16/26.
@@ -8,7 +8,7 @@
 import Alamofire
 import SwiftUI
 
-struct ContentView: View {
+struct TestView: View {
     @State private var responseText = "아직 요청하지 않았습니다."
     @State private var statusCode: Int?
     @State private var isLoading = false
@@ -66,7 +66,7 @@ struct ContentView: View {
                 Spacer()
             }
             .padding()
-            .navigationTitle("Caudex")
+            .navigationTitle("Caudex Test")
         }
     }
 
@@ -99,5 +99,5 @@ private extension Int {
 }
 
 #Preview {
-    ContentView()
+    TestView()
 }
