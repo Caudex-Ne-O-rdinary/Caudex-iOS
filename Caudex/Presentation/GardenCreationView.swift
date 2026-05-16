@@ -73,16 +73,12 @@ struct GardenCreationView: View {
             Spacer()
             
             // 4. 방 생성하기 버튼
-            Button {
+            Button("방 생성하기") {
                 // 생성 로직 나중에 추가
-            } label: {
-                Text("방 생성하기")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding()
             }
-            .buttonStyle(.borderedProminent)
-            .padding(.horizontal)
+            .buttonStyle(.bottom)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
             .disabled(nickname.isEmpty)
         }
         .padding(.vertical)
