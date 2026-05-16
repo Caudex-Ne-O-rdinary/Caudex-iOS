@@ -24,33 +24,9 @@ struct GardenView: View {
     var body: some View {
         ZStack {
             VStack(spacing: 0) {
-                // 1. 상단 헤더 (정원 이름 및 링크 버튼)
-                HStack {
-                    Text("\(currentGarden.name)의 정원")
-                        .font(.title2.bold())
-                    
-                    Spacer()
-                    
-                    Button {
-                        withAnimation {
-                            showToast = true
-                        }
-                        // 2초 후 토스트 숨기기
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                            withAnimation {
-                                showToast = false
-                            }
-                        }
-                    } label: {
-                        Image(systemName: "link")
-                            .font(.system(size: 20))
-                            .foregroundStyle(Color(.k900))
-                            .padding(10)
-                            .background(Circle().fill(Color(.k100)))
-                    }
-                }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 16)
+                // 1. 상단 여백 (제목 제거됨)
+                Color.clear
+                    .frame(height: 16)
                 
                 // 2. 정원 이미지 영역
                 GeometryReader { geometry in
@@ -96,17 +72,41 @@ struct GardenView: View {
                     }
                 }
                 .padding(.horizontal, 20)
+                .padding(.top, 40) // 위로 패딩 40 추가
                 .aspectRatio(0.8, contentMode: .fit) // 세로가 긴 형태의 정원 뷰
                 
                 Spacer()
                 
-                // 3. 식물 업로드하기 버튼
-                Button {
-                    path.append(CaudexRoute.plantRegistration)
-                } label: {
-                    Text("식물 업로드하기")
+                // 3. 하단 버튼 영역
+                HStack(spacing: 12) {
+                    // 공유(링크) 버튼
+                    Button {
+                        withAnimation {
+                            showToast = true
+                        }
+                        // 2초 후 토스트 숨기기
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                            withAnimation {
+                                showToast = false
+                            }
+                        }
+                    } label: {
+                        Image(systemName: "link")
+                            .font(.system(size: 20))
+                            .foregroundStyle(Color(.k5))
+                            .frame(width: 54, height: 54)
+                            .background(Color(.k900))
+                            .cornerRadius(8)
+                    }
+                    
+                    // 식물 업로드하기 버튼
+                    Button {
+                        path.append(CaudexRoute.plantRegistration)
+                    } label: {
+                        Text("식물 업로드하기")
+                    }
+                    .buttonStyle(.bottom)
                 }
-                .buttonStyle(.bottom)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 12)
             }
