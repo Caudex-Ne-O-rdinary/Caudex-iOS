@@ -17,108 +17,117 @@ struct GardenCreationView: View {
     private let nicknameLimit = 10
     
     var body: some View {
-        VStack(spacing: 32) {
-            // 1. 닉네임 입력
-            CaudexFieldWrapper(
-                title: "닉네임",
-                helperText: "최대 \(nicknameLimit)자까지 입력할 수 있어요",
-                characterCountText: "\(nickname.count)/\(nicknameLimit)",
-                isError: nickname.count >= nicknameLimit
-            ) {
-                CaudexTextField(
-                    placeholder: "정원에서 사용할 이름을 입력해주세요",
-                    text: $nickname,
-                    maxLength: nicknameLimit,
-                    isError: nickname.count >= nicknameLimit
-                )
-            }
-            .padding(.horizontal)
-            
-            // 2. 배경 선택
-            VStack(alignment: .leading, spacing: 12) {
-                Text("배경 선택")
-                    .font(.headline)
+        GeometryReader { geometry in
+            ZStack(alignment: .top) {
+                // 전체 배경
+                Color(.k50)
+                    .ignoresSafeArea()
                 
-                if templates.isEmpty {
-                    HStack(spacing: 20) {
-                        ForEach(0..<3) { _ in
-                            Circle()
-                                .fill(Color(.k100))
-                                .frame(width: 50, height: 50)
-                        }
+                VStack(spacing: 32) {
+                    // 1. 닉네임 입력
+                    CaudexFieldWrapper(
+                        title: "닉네임",
+                        helperText: "최대 \(nicknameLimit)자까지 입력할 수 있어요",
+                        characterCountText: "\(nickname.count)/\(nicknameLimit)",
+                        isError: nickname.count >= nicknameLimit
+                    ) {
+                        CaudexTextField(
+                            placeholder: "정원에서 사용할 이름을 입력해주세요",
+                            text: $nickname,
+                            maxLength: nicknameLimit,
+                            isError: nickname.count >= nicknameLimit
+                        )
                     }
-                } else {
-                    HStack(spacing: 20) {
-                        ForEach(Array(templates.enumerated()), id: \.element.id) { index, template in
-                            AsyncImage(url: URL(string: template.imageUrl)) { image in
-                                image
-                                    .resizable()
-                                    .aspectRatio(contentMode: .fill)
-                            } placeholder: {
-                                Color(.k100)
+                    .padding(.horizontal)
+                    
+                    // 2. 배경 선택
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("배경 선택")
+                            .font(.headline)
+                        
+                        if templates.isEmpty {
+                            HStack(spacing: 20) {
+                                ForEach(0..<3) { _ in
+                                    Circle()
+                                        .fill(Color(.k100))
+                                        .frame(width: 50, height: 50)
+                                }
                             }
-                            .frame(width: 50, height: 50)
-                            .clipShape(Circle())
-                            .overlay(
-                                Circle()
-                                    .stroke(Color.primary, lineWidth: selectedBackgroundIndex == index ? 3 : 0)
-                            )
-                            .onTapGesture {
-                                selectedBackgroundIndex = index
+                        } else {
+                            HStack(spacing: 20) {
+                                ForEach(Array(templates.enumerated()), id: \.element.id) { index, template in
+                                    AsyncImage(url: URL(string: template.imageUrl)) { image in
+                                        image
+                                            .resizable()
+                                            .aspectRatio(contentMode: .fill)
+                                    } placeholder: {
+                                        Color(.k100)
+                                    }
+                                    .frame(width: 50, height: 50)
+                                    .clipShape(Circle())
+                                    .overlay(
+                                        Circle()
+                                            .stroke(Color.primary, lineWidth: selectedBackgroundIndex == index ? 3 : 0)
+                                    )
+                                    .onTapGesture {
+                                        selectedBackgroundIndex = index
+                                    }
+                                }
                             }
                         }
                     }
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal)
-            
-            // 3. 배경 미리보기
-            VStack(alignment: .leading, spacing: 12) {
-                Text("배경 미리보기")
-                    .font(.headline)
-                
-                ZStack {
-                    if !templates.isEmpty {
-                        AsyncImage(url: URL(string: templates[selectedBackgroundIndex].imageUrl)) { image in
-                            image
-                                .resizable()
-                                .aspectRatio(contentMode: .fill)
-                        } placeholder: {
-                            Color(.k100)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal)
+                    
+                    // 3. 배경 미리보기
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("배경 미리보기")
+                            .font(.headline)
+                        
+                        ZStack {
+                            if !templates.isEmpty {
+                                AsyncImage(url: URL(string: templates[selectedBackgroundIndex].imageUrl)) { image in
+                                    image
+                                        .resizable()
+                                        .aspectRatio(contentMode: .fill)
+                                } placeholder: {
+                                    Color(.k100)
+                                }
+                                .frame(height: 200)
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                                .overlay(Color.black.opacity(0.1)) // 가독성을 위한 오버레이
+                            } else {
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(Color(.k100))
+                                    .frame(height: 200)
+                            }
                         }
-                        .frame(height: 200)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                        .overlay(Color.black.opacity(0.1)) // 가독성을 위한 오버레이
-                    } else {
-                        RoundedRectangle(cornerRadius: 12)
-                            .fill(Color(.k100))
-                            .frame(height: 200)
                     }
+                    .padding(.horizontal)
+                    
+                    Spacer()
+                    
+                    // 4. 방 생성하기 버튼
+                    Button {
+                        createGarden()
+                    } label: {
+                        if isLoading {
+                            ProgressView()
+                                .tint(.white)
+                        } else {
+                            Text("방 생성하기")
+                        }
+                    }
+                    .buttonStyle(.bottom)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
+                    .disabled(nickname.isEmpty || isLoading || templates.isEmpty)
                 }
+                .padding(.top, 24)
+                .frame(width: geometry.size.width, height: geometry.size.height) // 높이를 물리적으로 고정
             }
-            .padding(.horizontal)
-            
-            Spacer()
-            
-            // 4. 방 생성하기 버튼
-            Button {
-                createGarden()
-            } label: {
-                if isLoading {
-                    ProgressView()
-                        .tint(.white)
-                } else {
-                    Text("방 생성하기")
-                }
-            }
-            .buttonStyle(.bottom)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 12)
-            .disabled(nickname.isEmpty || isLoading || templates.isEmpty)
         }
-        .padding(.vertical)
-        .padding(.top, 24)
+        .ignoresSafeArea(.keyboard)
         .task {
             await loadTemplates()
         }
